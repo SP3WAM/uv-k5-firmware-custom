@@ -39,6 +39,7 @@ extern center_line_t center_line;
 extern const int8_t dBmCorrTable[7];
 
 void UI_DisplayAudioBar(void);
+void UI_MAIN_TimeSlice50ms(void);
 void UI_MAIN_TimeSlice500ms(void);
 void UI_DisplayMain(void);
 

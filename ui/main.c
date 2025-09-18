@@ -59,6 +59,8 @@ const char *VfoStateStr[] = {
        [VFO_STATE_VOLTAGE_HIGH]="VOLT HIGH"
 };
 
+int16_t max_rssi_dBm = -255;
+
 // ***************************************************************************
 
 static void DrawSmallAntennaAndBars(uint8_t *p, unsigned int level)
@@ -197,12 +199,7 @@ void DisplayRSSIBar(const bool now)
 
 
 	const int16_t s0_dBm   = -gEeprom.S0_LEVEL;                  // S0 .. base level
-	const int16_t rssi_dBm =
-		BK4819_GetRSSI_dBm()
-#ifdef ENABLE_AM_FIX
-		+ ((gSetting_AM_fix && gRxVfo->Modulation == MODULATION_AM) ? AM_fix_get_gain_diff() : 0)
-#endif
-		+ dBmCorrTable[gRxVfo->Band];
+	int16_t rssi_dBm = max_rssi_dBm;
 
 	int s0_9 = gEeprom.S0_LEVEL - gEeprom.S9_LEVEL;
 	const uint8_t s_level = MIN(MAX((int32_t)(rssi_dBm - s0_dBm)*100 / (s0_9*100/9), 0), 9); // S0 - S9
@@ -286,6 +283,20 @@ void UI_MAIN_PrintAGC(bool now)
 }
 #endif
 
+void UI_MAIN_TimeSlice50ms(void)
+{
+	int16_t rssi_dBm =
+			BK4819_GetRSSI_dBm()
+	#ifdef ENABLE_AM_FIX
+			+ ((gSetting_AM_fix && gRxVfo->Modulation == MODULATION_AM) ? AM_fix_get_gain_diff() : 0)
+	#endif
+			+ dBmCorrTable[gRxVfo->Band];
+
+	 if(rssi_dBm > max_rssi_dBm) {
+		max_rssi_dBm = rssi_dBm;
+	 }
+}
+
 void UI_MAIN_TimeSlice500ms(void)
 {
 	if(gScreenToDisplay==DISPLAY_MAIN) {
@@ -296,6 +307,9 @@ void UI_MAIN_TimeSlice500ms(void)
 
 		if(FUNCTION_IsRx()) {
 			DisplayRSSIBar(true);
+			
+			// reset this value every 500ms
+			max_rssi_dBm = -255;
 		}
 	}
 }

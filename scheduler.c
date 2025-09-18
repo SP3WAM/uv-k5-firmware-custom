@@ -53,6 +53,10 @@ void SystickHandler(void)
 	
 	gNextTimeslice = true;
 
+	if ((gGlobalSysTickCounter % 5) == 0) {
+		gNextTimeslice_50ms = true;
+	}
+	
 	if ((gGlobalSysTickCounter % 50) == 0) {
 		gNextTimeslice_500ms = true;
 		

@@ -1277,6 +1277,14 @@ void cancelUserInputModes(void)
 	}
 }
 
+// this is called once every 50ms
+void APP_TimeSlice50ms(void)
+{
+	gNextTimeslice_50ms = false;
+
+	UI_MAIN_TimeSlice50ms();
+}
+
 // this is called once every 500ms
 void APP_TimeSlice500ms(void)
 {

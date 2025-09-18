@@ -226,6 +226,10 @@ void Main(void)
 
 			APP_TimeSlice10ms();
 
+			if (gNextTimeslice_50ms) {
+				APP_TimeSlice50ms();
+			}
+
 			if (gNextTimeslice_500ms) {
 				APP_TimeSlice500ms();
 			}
