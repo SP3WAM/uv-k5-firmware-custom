@@ -49,6 +49,7 @@
 #include "ui/lock.h"
 #include "ui/welcome.h"
 #include "ui/menu.h"
+#include "ui/rssi.h"
 void _putchar(__attribute__((unused)) char c)
 {
 
@@ -218,6 +219,8 @@ void Main(void)
 		RADIO_ConfigureNOAA();
 #endif
 	}
+
+	rssi_init();
 
 	while (true) {
 		APP_Update();

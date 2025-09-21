@@ -166,6 +166,7 @@ OBJS += ui/scanner.o
 OBJS += ui/status.o
 OBJS += ui/ui.o
 OBJS += ui/welcome.o
+OBJS += ui/rssi.o
 OBJS += version.o
 OBJS += main.o
 

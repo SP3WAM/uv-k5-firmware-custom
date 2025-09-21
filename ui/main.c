@@ -36,6 +36,7 @@
 #include "ui/inputbox.h"
 #include "ui/main.h"
 #include "ui/ui.h"
+#include "ui/rssi.h"
 
 center_line_t center_line = CENTER_LINE_NONE;
 
@@ -58,8 +59,6 @@ const char *VfoStateStr[] = {
        [VFO_STATE_ALARM]="ALARM",
        [VFO_STATE_VOLTAGE_HIGH]="VOLT HIGH"
 };
-
-int16_t max_rssi_dBm = -255;
 
 // ***************************************************************************
 
@@ -199,7 +198,7 @@ void DisplayRSSIBar(const bool now)
 
 
 	const int16_t s0_dBm   = -gEeprom.S0_LEVEL;                  // S0 .. base level
-	int16_t rssi_dBm = max_rssi_dBm;
+	int16_t rssi_dBm = rssi_get_max();
 
 	int s0_9 = gEeprom.S0_LEVEL - gEeprom.S9_LEVEL;
 	const uint8_t s_level = MIN(MAX((int32_t)(rssi_dBm - s0_dBm)*100 / (s0_9*100/9), 0), 9); // S0 - S9
@@ -285,6 +284,7 @@ void UI_MAIN_PrintAGC(bool now)
 
 void UI_MAIN_TimeSlice50ms(void)
 {
+	// get current RSSI value...
 	int16_t rssi_dBm =
 			BK4819_GetRSSI_dBm()
 	#ifdef ENABLE_AM_FIX
@@ -292,9 +292,8 @@ void UI_MAIN_TimeSlice50ms(void)
 	#endif
 			+ dBmCorrTable[gRxVfo->Band];
 
-	 if(rssi_dBm > max_rssi_dBm) {
-		max_rssi_dBm = rssi_dBm;
-	 }
+	// ... and store it in RSSI mechanism
+	rssi_add(rssi_dBm);
 }
 
 void UI_MAIN_TimeSlice500ms(void)
@@ -307,9 +306,6 @@ void UI_MAIN_TimeSlice500ms(void)
 
 		if(FUNCTION_IsRx()) {
 			DisplayRSSIBar(true);
-			
-			// reset this value every 500ms
-			max_rssi_dBm = -255;
 		}
 	}
 }
